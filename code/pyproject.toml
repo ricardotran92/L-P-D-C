@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ldpc-mri"
+version = "1.0.0"
+description = "LDPC belief-propagation protection of brain-MRI images over AWGN and its effect on CNN classification"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.2",
+    "scipy>=1.15",
+    "torch>=2.9.1",
+    "pandas>=2.2",
+    "pyyaml>=6.0",
+    "matplotlib>=3.10",
+    "scikit-learn>=1.6",
+    "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+# EfficientNet-B4 checkpoints are Keras-2 HDF5 files -> TF + legacy tf_keras.
+classifier = ["tensorflow==2.20.*", "tf_keras==2.20.*"]
+# Reference decoders (Sionna 2.x is PyTorch based).
+sionna = ["sionna-no-rt>=2.2"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

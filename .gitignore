@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Large / regenerated artefacts (never pushed: GitHub limit < 99 MB, no LFS)
+code/data/
+code/assets/checkpoints/
+code/outputs/
+*.h5
+*.npz
+*.zip
+
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.toc
