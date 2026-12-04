@@ -339,7 +339,7 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
     rows = []
     for L, combo in zip(letters, cfg.images.combos):
         c = summary[(summary.combo == combo.name) & (summary.scheme == CLEAN)].iloc[0]
-        rows.append(f"{L}: {_tex_escape(combo.label)} & {_fmt(100 * combo.reported_accuracy)} & "
+        rows.append(f"{L}: {_tex_escape(combo.short_label)} & {_fmt(100 * combo.reported_accuracy)} & "
                     f"{_fmt(100 * combo.reported_macro_f1)} & {_fmt(100 * c.accuracy)} & "
                     f"{_fmt(100 * c.macro_f1)} \\\\")
         macros[f"CleanAcc{L}"] = _fmt(100 * c.accuracy)
@@ -427,10 +427,10 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
         avg = _fmt(r50.avg_iter.iloc[0], 1) if not r50.empty else "--"
         bler = (f"{r50.bler.iloc[0]:.1e}" if not r50.empty and r50.bler.iloc[0] > 0 else "0")
         rows.append(f"{_fmt(db)} & " + " & ".join(cells) + f" & {avg} & {bler} \\\\")
-    head = " & ".join(f"$I_{{\\max}}={it}$" for it in budgets)
+    head = " & ".join(str(it) for it in budgets)
     (gen / "tab_iterations.tex").write_text(
         f"\\begin{{tabular}}{{@{{}}c{'c' * len(budgets)}cc@{{}}}}\n\\toprule\n"
-        f" & \\multicolumn{{{len(budgets)}}}{{c}}{{Macro-F1 (\\%)}} & "
+        f" & \\multicolumn{{{len(budgets)}}}{{c}}{{Macro-F1 (\\%), $I_{{\\max}}=$}} & "
         f"\\multicolumn{{2}}{{c}}{{$I_{{\\max}}={top_iter}$}} \\\\\n"
         f"\\cmidrule(lr){{2-{len(budgets) + 1}}}\\cmidrule(l){{{len(budgets) + 2}-{len(budgets) + 3}}}\n"
         f"$E_b/N_0$ (dB) & {head} & Avg. iter. & BLER \\\\\n\\midrule\n"

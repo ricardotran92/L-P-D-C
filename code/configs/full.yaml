@@ -38,12 +38,14 @@ images:                          # E2: JPEG payloads of the full Testing split
   combos:
     - name: "04_07_01"
       label: "Median-Mean Hybrid Filter + EfficientNet-B4"
+      short_label: "Median-Mean filter + EffNet-B4"
       data_dir: data/Brain-Tumor-MRI_Median-Mean-Hybrid_Filter/dataset/Testing
       checkpoint: assets/checkpoints/04_07_01.h5
       reported_accuracy: 0.9855     # lab results table (Dataset 5)
       reported_macro_f1: 0.9843
     - name: "04_03_01"
       label: "DWT + Threshold + EfficientNet-B4"
+      short_label: "DWT + threshold + EffNet-B4"
       data_dir: data/Brain-Tumor-MRI_DWT/dataset/Testing
       checkpoint: assets/checkpoints/04_03_01.h5
       reported_accuracy: 0.9832

@@ -62,6 +62,11 @@ class Combo:
     checkpoint: Path
     reported_accuracy: float | None = None   # published clean-set figures, for comparison
     reported_macro_f1: float | None = None
+    short_label: str = ""                    # compact name for narrow tables
+
+    def __post_init__(self) -> None:
+        if not self.short_label:
+            object.__setattr__(self, "short_label", self.label)
 
 
 @dataclass(frozen=True)
@@ -150,7 +155,8 @@ def load_config(path: str | Path) -> Config:
         Combo(name=c["name"], label=c["label"], data_dir=resolve(c["data_dir"]),
               checkpoint=resolve(c["checkpoint"]),
               reported_accuracy=c.get("reported_accuracy"),
-              reported_macro_f1=c.get("reported_macro_f1"))
+              reported_macro_f1=c.get("reported_macro_f1"),
+              short_label=c.get("short_label", ""))
         for c in images["combos"]
     ]
     scenarios = [

@@ -204,7 +204,7 @@ The decoder is written in PyTorch with padded node-major index tables, so that t
 
 \textbf{Data and classifiers.} The Testing split of the Brain Tumor MRI dataset~\cite{nickparvar2021} contains $\ResNumTestA$ images of four classes (glioma, meningioma, no tumour, pituitary). Two pipelines from the laboratory's study~\cite{labpaper} are used with their published checkpoints, which stay fixed in all experiments: \emph{(A)} Median-Mean Hybrid Filter followed by EfficientNet-B4, the main pipeline, and \emph{(B)} DWT with soft thresholding (\textit{bior1.3}) followed by EfficientNet-B4, which checks whether the conclusions depend on the preprocessing. Both classifiers take $380\times380$ RGB inputs, decoded and resized exactly as during training. The mean payload of pipeline A is $\ResPayloadKB$~kB, i.e., $\ResBlocksPerImage$ LDPC codewords per image.
 
-\textbf{Experiments.} E0 reproduces the clean-link performance of both checkpoints. E1 measures BER and BLER with random information bits for SPA and NMS at $\Imax\in\{5,10,20,50\}$ over $\EbNo\in[0,3]$~dB, together with Sionna BP on the same $\mathbf{H}$ and the 5G NR reference; every point runs until 200 block errors or $10^5$ blocks. E2 transmits the full Testing split of both pipelines under uncoded BPSK ($0$--$12$~dB, 1-dB steps), LDPC-SPA and LDPC-NMS ($0.5$--$3$~dB, 0.25-dB steps, $\Imax=50$), and the 5G NR code (pipeline A). E3 varies $\Imax$ at four $\EbNo$ values in the waterfall region. Noise is generated from seeds derived from the condition, so every result is reproducible.
+\textbf{Experiments.} E0 reproduces the clean-link performance of both checkpoints. E1 measures BER and BLER with random information bits for SPA and NMS at $\Imax\in\{5,10,20,50\}$ over $\EbNo\in[0,3]$~dB, together with Sionna BP on the same $\mathbf{H}$ and the 5G NR reference; every point runs until 200 block errors or $10^5$ blocks. E2 transmits the full Testing split of both pipelines under uncoded BPSK ($0$--$12$~dB, 1-dB steps), LDPC-SPA and LDPC-NMS ($0.5$--$3$~dB, 0.25-dB steps, $\Imax=50$), and the 5G NR code (pipeline A). E3 varies $\Imax$ for SPA at four $\EbNo$ values around the diagnosis-preserving point. Noise is generated from seeds derived from the condition, so every result is reproducible.
 
 \textbf{Baselines.} The \emph{ideal link} (original file) is the upper bound; \emph{uncoded BPSK} with hard decisions is the lower baseline; NMS and the 5G NR code are the complexity and standard references.
 
@@ -256,12 +256,12 @@ The curves have a sharp cliff rather than a gradual slope. An image of $\ResBloc
 \input{generated/tab_required_ebn0.tex}
 \end{table}
 
-\textbf{Iteration budget (E3).} Fig.~\ref{fig:iter} and Table~\ref{tab:iter} relate the decoder's effort to the diagnosis. Near $\gamma^\star$ the decoder needs on average only $\ResIterSpaA$ iterations, because most blocks converge early; the full budget is spent on the few blocks that fail. Cutting $\Imax$ from 50 to 20 costs little macro-F1 in the waterfall region, while $\Imax=5$ shifts the cliff by several tenths of a decibel. This is the trade-off that a low-power receiver can exploit.
+\textbf{Iteration budget (E3).} Fig.~\ref{fig:iter} and Table~\ref{tab:iter} relate the decoder's effort to the diagnosis. At $\gamma^\star$ the decoder needs on average only $\ResIterSpaA$ iterations, because most blocks converge within a few iterations; yet the budget cannot be cut to that average. With $\Imax=20$, macro-F1 at $\ResReqSpaA$~dB falls from 98.0\% to 94.3\%, so the diagnosis-preserving point moves by one grid step to 2.5~dB; with $\Imax=10$ even 2.5~dB is not enough (85.3\%), and $\Imax=5$ fails at every tested point. The reason is again the cliff: the few slowly converging blocks of an image decide whether it survives. A receiver can therefore trade about 0.25~dB of transmit power for a 2.5-fold lower worst-case decoding effort; larger savings require a better schedule rather than a smaller budget.
 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_iterations.pdf}
-\caption{Effect of the iteration budget $\Imax$ of the SPA decoder (E3): (a) link-level BER; (b) macro-F1 of pipeline A at four $\EbNo$ values in the waterfall region.}
+\caption{Effect of the iteration budget $\Imax$ of the SPA decoder (E3): (a) link-level BER; (b) macro-F1 of pipeline A at four $\EbNo$ values around the diagnosis-preserving point.}
 \label{fig:iter}
 \end{figure*}
 
@@ -367,7 +367,7 @@ WP6 & Learned BP with task-aware loss & Decoder comparison; journal manuscript; 
 
 \subsection{Expected Research Results}
 
-\textbf{Quantitative goals.} (i) Application-layer coding gains of at least 8~dB over uncoded BPSK on AWGN for all LDPC codes studied, reported with confidence intervals; (ii) with unequal error protection, a reduction of $\gamma^\star$ by at least 0.5~dB relative to uniform protection at the same rate; (iii) an iteration budget that halves the worst-case decoding effort with a macro-F1 loss below $\delta$; and (iv) a predictor of image-level failure from decoder statistics with an area under the ROC curve above 0.9.
+\textbf{Quantitative goals.} (i) Application-layer coding gains of at least 8~dB over uncoded BPSK on AWGN for all LDPC codes studied, reported with confidence intervals; (ii) with unequal error protection, a reduction of $\gamma^\star$ by at least 0.5~dB relative to uniform protection at the same rate; (iii) a decoding schedule (layered decoding or early termination) that halves the worst-case number of iterations at the same $\gamma^\star$, i.e., with a macro-F1 loss below $\delta$; and (iv) a predictor of image-level failure from decoder statistics with an area under the ROC curve above 0.9.
 
 \textbf{Publications and artefacts.} One journal paper (target: \emph{IEEE Access} or \emph{IEEE Communications Letters}), one conference paper (target: an IEEE ICC or GLOBECOM workshop on communications for healthcare or semantic communication), the open-source framework with configuration files that regenerate every figure, and a technical report with the full result tables.
 
