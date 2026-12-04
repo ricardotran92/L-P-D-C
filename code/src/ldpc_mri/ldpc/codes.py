@@ -23,6 +23,13 @@ from .bp_decoder import BPDecoder
 from .construction import LinearBlockCode
 
 
+def _sionna_device(device: torch.device) -> str:
+    """Sionna validates device strings and needs an explicit CUDA index."""
+    if device.type == "cuda":
+        return f"cuda:{device.index if device.index is not None else torch.cuda.current_device()}"
+    return str(device)
+
+
 @dataclass
 class DecodeResult:
     info_bits: torch.Tensor              # (B, k) uint8
@@ -96,7 +103,7 @@ class SionnaBP(_GallagerEncoder):
         self.name = "sionna-bp"
         self._decoder = LDPCBPDecoder(sp.csr_matrix(code.H), cn_update="boxplus-phi",
                                       hard_out=True, num_iter=cfg.decoder.max_iter,
-                                      llr_max=cfg.decoder.llr_clip, device=str(device))
+                                      llr_max=cfg.decoder.llr_clip, device=_sionna_device(device))
 
     def decode(self, llr, max_iter):
         # Sionna expects logits log P(1)/P(0), i.e. the negative of our LLR.
@@ -111,10 +118,10 @@ class Sionna5G(ChannelCode):
         from sionna.phy.fec.ldpc import LDPC5GDecoder, LDPC5GEncoder
 
         self.name, self.k, self.n, self.device = "sionna-5g", cfg.sionna_5g.k, cfg.sionna_5g.n, device
-        self._encoder = LDPC5GEncoder(self.k, self.n, device=str(device))
+        self._encoder = LDPC5GEncoder(self.k, self.n, device=_sionna_device(device))
         self._decoder = LDPC5GDecoder(self._encoder, cn_update="boxplus-phi", hard_out=True,
                                       return_infobits=True, num_iter=cfg.decoder.max_iter,
-                                      llr_max=cfg.decoder.llr_clip, device=str(device))
+                                      llr_max=cfg.decoder.llr_clip, device=_sionna_device(device))
 
     def encode(self, u):
         return self._encoder(u.to(torch.float32)).to(torch.uint8)

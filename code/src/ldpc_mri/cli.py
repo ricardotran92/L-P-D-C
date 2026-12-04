@@ -30,6 +30,7 @@ def main(argv: list[str] | None = None) -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         datefmt="%H:%M:%S")
+    logging.getLogger("fontTools").setLevel(logging.WARNING)   # PDF font subsetting chatter
     cfg = load_config(args.config)
     combos = [c for c in cfg.images.combos if not args.combo or c.name in args.combo]
     t0 = time.perf_counter()

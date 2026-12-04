@@ -206,7 +206,8 @@ def run_summarize(cfg: Config) -> Path:
                     "ber": tx.bit_errors.sum() / tx.payload_bits.sum(),
                     "bler": tx.block_errors.sum() / tx.blocks.sum(),
                     "image_error_rate": float((tx.bit_errors > 0).mean()),
-                    "avg_iter": float((tx.mean_iterations * tx.blocks).sum() / tx.blocks.sum()),
+                    "avg_iter": float((tx.mean_iterations * tx.blocks).sum(min_count=len(tx))
+                                      / tx.blocks.sum()),   # NaN if not tracked
                     "unconverged_rate": (float(tx.unconverged_blocks.sum() / tx.blocks.sum())
                                          if (tx.unconverged_blocks >= 0).all() else np.nan),
                     "channel_uses_per_image": float(tx.channel_uses.mean()),

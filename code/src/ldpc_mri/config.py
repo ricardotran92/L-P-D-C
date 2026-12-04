@@ -60,6 +60,8 @@ class Combo:
     label: str
     data_dir: Path
     checkpoint: Path
+    reported_accuracy: float | None = None   # published clean-set figures, for comparison
+    reported_macro_f1: float | None = None
 
 
 @dataclass(frozen=True)
@@ -91,6 +93,12 @@ class ImagesConfig:
 
 
 @dataclass(frozen=True)
+class ReportConfig:
+    # A scheme "preserves" the diagnosis when macro-F1 >= clean macro-F1 - f1_tolerance.
+    f1_tolerance: float = 0.005
+
+
+@dataclass(frozen=True)
 class Config:
     name: str
     root: Path                        # the code/ directory
@@ -104,6 +112,7 @@ class Config:
     link: LinkConfig
     images: ImagesConfig
     classifier: ClassifierConfig
+    report: ReportConfig
 
     def combo(self, name: str) -> Combo:
         for c in self.images.combos:
@@ -139,7 +148,9 @@ def load_config(path: str | Path) -> Config:
     images = raw["images"]
     combos = [
         Combo(name=c["name"], label=c["label"], data_dir=resolve(c["data_dir"]),
-              checkpoint=resolve(c["checkpoint"]))
+              checkpoint=resolve(c["checkpoint"]),
+              reported_accuracy=c.get("reported_accuracy"),
+              reported_macro_f1=c.get("reported_macro_f1"))
         for c in images["combos"]
     ]
     scenarios = [
@@ -170,4 +181,5 @@ def load_config(path: str | Path) -> Config:
                             max_images_per_class=images.get("max_images_per_class"),
                             images_per_chunk=int(images.get("images_per_chunk", 64))),
         classifier=ClassifierConfig(**raw.get("classifier", {})),
+        report=ReportConfig(**raw.get("report", {})),
     )
