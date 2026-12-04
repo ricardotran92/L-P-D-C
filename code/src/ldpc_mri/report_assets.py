@@ -146,7 +146,7 @@ def fig_link(link: pd.DataFrame, top_iter: int, k: int, rate: float, path: Path)
 
 def fig_task(cfg: Config, summary: pd.DataFrame, top_iter: int, path: Path) -> None:
     combos = cfg.images.combos
-    fig, axes = plt.subplots(2, len(combos), figsize=(PAGE_W, 4.3), sharex=True, squeeze=False)
+    fig, axes = plt.subplots(2, len(combos), figsize=(PAGE_W, 4.0), sharex=True, squeeze=False)
     for j, combo in enumerate(combos):
         clean = summary[(summary.combo == combo.name) & (summary.scheme == CLEAN)]
         for i, metric in enumerate(("macro_f1", "decodable_rate")):
