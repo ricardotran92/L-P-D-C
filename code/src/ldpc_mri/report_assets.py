@@ -50,7 +50,8 @@ SEQ_CMAP = LinearSegmentedColormap.from_list(
 STYLE = {  # series identity: colour + marker + line style
     "ldpc-spa":  dict(color="#257de0", marker="o", ls="-", label="LDPC, BP (SPA)"),
     "ldpc-nms":  dict(color="#f47230", marker="s", ls="--", label="LDPC, BP (NMS)"),
-    "sionna_bp": dict(color="#257de0", marker="x", ls="none", label="Sionna BP, same $H$"),
+    "sionna_bp": dict(color=INK, marker="x", ls="none", markersize=5, zorder=5,
+                      label="Sionna BP, same $H$"),
     "sionna_5g": dict(color="#00b894", marker="^", ls="-.", label="5G NR LDPC (Sionna)"),
     "uncoded":   dict(color=REF, marker="D", ls=":", label="Uncoded BPSK"),
 }
@@ -157,7 +158,7 @@ def fig_task(cfg: Config, summary: pd.DataFrame, top_iter: int, path: Path) -> N
             if metric == "macro_f1" and not clean.empty:
                 ref = 100 * clean.macro_f1.iloc[0]
                 ax.axhline(ref, color=INK_2, lw=0.8, ls=(0, (4, 2)))
-                ax.text(0.99, ref - 3, f"ideal link {ref:.2f}%", ha="right", va="top",
+                ax.text(0.30, ref - 3, f"ideal link {ref:.2f}%", ha="left", va="top",
                         transform=ax.get_yaxis_transform(), fontsize=6.5, color=INK_2)
             ax.set_ylim(-3, 103)
             ax.set_ylabel("Macro-F1 (%)" if metric == "macro_f1" else "Decodable images (%)")
@@ -165,7 +166,9 @@ def fig_task(cfg: Config, summary: pd.DataFrame, top_iter: int, path: Path) -> N
                 ax.set_xlabel(r"$E_b/N_0$ (dB)")
             tag = "ab"[j] if i == 0 else "cd"[j]
             ax.set_title(f"({tag}) Pipeline {'AB'[j]}: {combo.label}", loc="left")
-    axes[0, -1].legend(loc="center right")
+    # Pipeline A carries every scheme; its legend sits in the empty middle of panel (c).
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    axes[1, 0].legend(handles, labels, loc="center", bbox_to_anchor=(0.45, 0.5))
     fig.tight_layout()
     _save(fig, path)
 
@@ -383,7 +386,7 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
     spa = _scheme_rows(summary, combo.name, "ldpc-spa", top_iter).sort_values("ebn0_db")
     bits = spa.payload_bits_per_image.iloc[0]
     blocks = math.ceil(bits / k)
-    macros["PayloadKB"] = _fmt(bits / 8 / 1024, 1)
+    macros["PayloadKB"] = _fmt(bits / 8 / 1000, 1)        # kB
     macros["BlocksPerImage"] = str(blocks)
     req = required_ebn0(spa, summary[(summary.combo == combo.name)
                                      & (summary.scheme == CLEAN)].macro_f1.iloc[0]
@@ -399,6 +402,7 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
     at = spa[np.isclose(spa.ebn0_db, req)]
     if not at.empty:
         macros["ReqSpaBlerA"] = _tex_sci(at.bler.iloc[0])
+        macros["ReqSpaBerA"] = _tex_sci(at.ber.iloc[0])
     (gen / "tab_required_ebn0.tex").write_text(
         "\\begin{tabular}{@{}llcccc@{}}\n\\toprule\n"
         "Pipe. & Scheme & $E_b/N_0^{\\star}$ & Gain & Ch. uses & Iter. \\\\\n"
