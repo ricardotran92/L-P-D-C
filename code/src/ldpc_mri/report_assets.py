@@ -164,7 +164,7 @@ def fig_task(cfg: Config, summary: pd.DataFrame, top_iter: int, path: Path) -> N
             if i == 1:
                 ax.set_xlabel(r"$E_b/N_0$ (dB)")
             tag = "ab"[j] if i == 0 else "cd"[j]
-            ax.set_title(f"({tag}) {combo.label}", loc="left")
+            ax.set_title(f"({tag}) Pipeline {'AB'[j]}: {combo.label}", loc="left")
     axes[0, -1].legend(loc="center right")
     fig.tight_layout()
     _save(fig, path)
@@ -197,7 +197,7 @@ def fig_iterations(cfg: Config, link: pd.DataFrame, summary: pd.DataFrame, path:
                          label=f"$I_{{\\max}}={it}$")
     axes[1].set_xlabel(r"$E_b/N_0$ (dB)")
     axes[1].set_ylabel("Macro-F1 (%)")
-    axes[1].set_title(f"(b) Classification, {combo.name}", loc="left")
+    axes[1].set_title("(b) Classification, pipeline A", loc="left")
     axes[1].legend(loc="lower right")
     fig.tight_layout()
     _save(fig, path)
@@ -330,7 +330,7 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
     rows = []
     for L, combo in zip(letters, cfg.images.combos):
         c = summary[(summary.combo == combo.name) & (summary.scheme == CLEAN)].iloc[0]
-        rows.append(f"{_tex_escape(combo.label)} & {_fmt(100 * combo.reported_accuracy)} & "
+        rows.append(f"{L}: {_tex_escape(combo.label)} & {_fmt(100 * combo.reported_accuracy)} & "
                     f"{_fmt(100 * combo.reported_macro_f1)} & {_fmt(100 * c.accuracy)} & "
                     f"{_fmt(100 * c.macro_f1)} \\\\")
         macros[f"CleanAcc{L}"] = _fmt(100 * c.accuracy)
@@ -360,7 +360,7 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
             at = d[np.isclose(d.ebn0_db, req)] if not math.isnan(req) else d.iloc[:0]
             uses = at.channel_uses_per_image.iloc[0] / 1e3 if not at.empty else float("nan")
             iters = at.avg_iter.iloc[0] if not at.empty else float("nan")
-            rows.append(f"{combo.name} & {label} & {_fmt(req)} & {_fmt(gain)} & "
+            rows.append(f"{L} & {label} & {_fmt(req)} & {_fmt(gain)} & "
                         f"{_fmt(uses, 1)} & {_fmt(iters, 1)} \\\\")
             tag = {"uncoded": "Unc", "ldpc-spa": "Spa", "ldpc-nms": "Nms", "sionna_5g": "Nr"}[key]
             macros[f"Req{tag}{L}"] = _fmt(req)
@@ -370,7 +370,7 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
         rows.append("\\midrule")
     (gen / "tab_required_ebn0.tex").write_text(
         "\\begin{tabular}{@{}llcccc@{}}\n\\toprule\n"
-        "Pipeline & Scheme & $E_b/N_0^{\\star}$ & Gain & Ch. uses & Iter. \\\\\n"
+        "Pipe. & Scheme & $E_b/N_0^{\\star}$ & Gain & Ch. uses & Iter. \\\\\n"
         " & & (dB) & (dB) & ($\\times 10^3$) & (avg.) \\\\\n\\midrule\n"
         + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 
