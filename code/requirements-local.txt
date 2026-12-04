@@ -1,0 +1,15 @@
+# Verified on Windows 11, Python 3.12.10, CPU-only PyTorch (no GPU needed).
+#   pip install -r requirements-local.txt && pip install -e . --no-deps
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+PyYAML==6.0.4
+matplotlib==3.11.2
+scikit-learn==1.9.1
+psutil==7.2.2
+tensorflow==2.20.0
+tf_keras==2.20.1
+sionna-no-rt==2.2.1
+pytest==9.2.0
