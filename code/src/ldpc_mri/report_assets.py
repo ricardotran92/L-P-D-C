@@ -299,6 +299,12 @@ def _fmt(x: float, nd: int = 2) -> str:
     return "--" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x:.{nd}f}"
 
 
+def _tex_sci(x: float) -> str:
+    """1.5e-03 -> $1.5\\times10^{-3}$ (for use in running text)."""
+    mant, exp = f"{x:.1e}".split("e")
+    return f"${mant}\\times10^{{{int(exp)}}}$"
+
+
 def write_hardware_tex(info: dict, path: Path) -> None:
     ghz = info["cpu_max_mhz"] / 1000 if info.get("cpu_max_mhz") else None
     ram_gb = int(8 * math.ceil(info["ram_gb"] / 8))          # usable GiB -> installed size
@@ -367,7 +373,32 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
             if key != "uncoded":
                 macros[f"Gain{tag}{L}"] = _fmt(gain)
                 macros[f"Iter{tag}{L}"] = _fmt(iters, 1)
+            if key in ("uncoded", "ldpc-spa") and not at.empty:
+                # share of images with any residual bit error at gamma*
+                macros[f"ImgErr{tag}{L}"] = _fmt(100 * at.image_error_rate.iloc[0], 1)
         rows.append("\\midrule")
+
+    # -- cliff effect: image errors predicted from the BLER, combo A ---------------
+    combo = cfg.images.combos[0]
+    spa = _scheme_rows(summary, combo.name, "ldpc-spa", top_iter).sort_values("ebn0_db")
+    bits = spa.payload_bits_per_image.iloc[0]
+    blocks = math.ceil(bits / k)
+    macros["PayloadKB"] = _fmt(bits / 8 / 1024, 1)
+    macros["BlocksPerImage"] = str(blocks)
+    req = required_ebn0(spa, summary[(summary.combo == combo.name)
+                                     & (summary.scheme == CLEAN)].macro_f1.iloc[0]
+                        - cfg.report.f1_tolerance)
+    below = spa[spa.ebn0_db < req - 1e-9]
+    if not below.empty:
+        r = below.iloc[-1]
+        macros["CliffEbno"] = _fmt(r.ebn0_db)
+        macros["CliffBler"] = _tex_sci(r.bler)
+        macros["CliffPred"] = _fmt(100 * (1 - (1 - r.bler) ** blocks), 1)
+        macros["CliffObs"] = _fmt(100 * r.image_error_rate, 1)
+        macros["CliffFone"] = _fmt(100 * r.macro_f1, 1)
+    at = spa[np.isclose(spa.ebn0_db, req)]
+    if not at.empty:
+        macros["ReqSpaBlerA"] = _tex_sci(at.bler.iloc[0])
     (gen / "tab_required_ebn0.tex").write_text(
         "\\begin{tabular}{@{}llcccc@{}}\n\\toprule\n"
         "Pipe. & Scheme & $E_b/N_0^{\\star}$ & Gain & Ch. uses & Iter. \\\\\n"
@@ -409,17 +440,30 @@ def write_tables(cfg: Config, summary: pd.DataFrame, link: pd.DataFrame, k: int,
                      ("Nr", ("sionna_5g", ""))):
         d = link[(link.scheme == sel[0]) & (link.algorithm.fillna("") == sel[1])
                  & (link.max_iter == top_iter)].sort_values("ebn0_db")
-        hit = d[d.ber <= 1e-5]
-        macros[f"LinkBERfive{key}"] = _fmt(hit.ebn0_db.iloc[0]) if not hit.empty else "--"
-    bp = link[link.scheme == "sionna_bp"].set_index("ebn0_db").ber
+        macros[f"LinkBERfive{key}"] = _fmt(_crossing_db(d, 1e-5))
+    # Agreement with Sionna only where both estimates rest on enough block errors.
+    min_err = cfg.link.min_block_errors
+    bp = link[link.scheme == "sionna_bp"].set_index("ebn0_db")
     own = link[(link.scheme == "ldpc") & (link.algorithm == "spa")
-               & (link.max_iter == top_iter)].set_index("ebn0_db").ber
-    common = bp.index.intersection(own.index)
-    common = [x for x in common if bp[x] > 0 and own[x] > 0]
+               & (link.max_iter == top_iter)].set_index("ebn0_db")
+    common = [x for x in bp.index.intersection(own.index)
+              if min(bp.block_errors[x], own.block_errors[x]) >= min_err]
     if common:
-        dev = max(abs(math.log10(own[x] / bp[x])) for x in common)
-        macros["SionnaMaxDev"] = f"{100 * (10 ** dev - 1):.0f}"
+        dev = max(abs(own.ber[x] / bp.ber[x] - 1) for x in common)
+        macros["SionnaMaxDev"] = _fmt(100 * dev, 1)
+    macros["SionnaMinErrors"] = str(min_err)
     return macros
+
+
+def _crossing_db(curve: pd.DataFrame, target: float) -> float:
+    """Eb/N0 at which a BER curve crosses ``target`` (log-linear interpolation)."""
+    pts = curve[curve.ber > 0].sort_values("ebn0_db")
+    above, below = pts[pts.ber > target], pts[pts.ber <= target]
+    if above.empty or below.empty:
+        return float("nan")
+    x0, y0 = above.ebn0_db.iloc[-1], math.log10(above.ber.iloc[-1])
+    x1, y1 = below.ebn0_db.iloc[0], math.log10(below.ber.iloc[0])
+    return x0 + (math.log10(target) - y0) * (x1 - x0) / (y1 - y0)
 
 
 def write_results_tex(macros: dict[str, str], path: Path) -> None:

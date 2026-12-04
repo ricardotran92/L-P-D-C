@@ -66,7 +66,7 @@ images:                          # E2: JPEG payloads of the full Testing split
       scheme: ldpc
       algorithm: spa
       max_iter: [5, 10, 20, 50]
-      ebn0_db: [1.25, 1.5, 1.75, 2.0]
+      ebn0_db: [1.75, 2.0, 2.25, 2.5]   # around gamma* of SPA (2.25 dB)
     - name: nr_5g
       scheme: sionna_5g
       max_iter: 50

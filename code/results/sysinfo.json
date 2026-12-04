@@ -1,0 +1,31 @@
+{
+  "os": "Linux 7.0.0-44-generic",
+  "os_pretty": "Ubuntu 24.04.4 LTS",
+  "python": "3.12.3",
+  "cpu_model": "Intel Core Ultra 7 265K",
+  "cpu_physical_cores": 20,
+  "cpu_logical_threads": 20,
+  "cpu_max_mhz": 5500,
+  "ram_gb": 125.2,
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "memory_gb": 15.5
+    },
+    {
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "memory_gb": 15.5
+    }
+  ],
+  "nvidia_driver": "580.196.07",
+  "cuda_runtime_torch": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "tensorflow": "2.20.0",
+    "tf_keras": "2.20.1",
+    "sionna-no-rt": "2.2.1",
+    "scikit-learn": "1.9.1"
+  }
+}
