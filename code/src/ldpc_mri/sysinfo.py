@@ -26,6 +26,19 @@ def _cpu_model() -> str:
     return platform.processor() or platform.machine()
 
 
+def _cpu_max_mhz() -> int | None:
+    """Rated maximum (turbo) clock: lscpu on Linux, psutil elsewhere."""
+    try:
+        out = subprocess.run(["lscpu"], capture_output=True, text=True, timeout=10).stdout
+        match = re.search(r"CPU max MHz:\s*([\d.]+)", out)
+        if match:
+            return round(float(match.group(1)))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    freq = psutil.cpu_freq()
+    return round(freq.max) if freq and freq.max else None
+
+
 def _version(pkg: str) -> str | None:
     try:
         return metadata.version(pkg)
@@ -34,7 +47,6 @@ def _version(pkg: str) -> str | None:
 
 
 def collect() -> dict:
-    freq = psutil.cpu_freq()
     gpus = []
     if torch.cuda.is_available():
         for i in range(torch.cuda.device_count()):
@@ -53,7 +65,7 @@ def collect() -> dict:
         "cpu_model": _cpu_model(),
         "cpu_physical_cores": psutil.cpu_count(logical=False),
         "cpu_logical_threads": psutil.cpu_count(logical=True),
-        "cpu_max_mhz": round(freq.max) if freq and freq.max else None,
+        "cpu_max_mhz": _cpu_max_mhz(),
         "ram_gb": round(psutil.virtual_memory().total / 2**30, 1),
         "gpus": gpus,
         "nvidia_driver": driver or None,
