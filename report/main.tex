@@ -27,6 +27,8 @@
 \input{generated/results.tex}
 
 \hyphenation{Efficient-Net}
+% At most two page-wide figures per page (three overfill the page).
+\setcounter{dbltopnumber}{2}
 
 \begin{document}
 
@@ -146,7 +148,7 @@ decodes every block, reassembles the JPEG file, and feeds it to the fixed classi
   \draw[arr] (enc) -- (bpsk); \draw[arr] (bpsk) -- (ch); \draw[arr] (ch) -- (llr);
   \draw[arr] (llr) -- (dec); \draw[arr] (dec) -- (jdec); \draw[arr] (jdec) -- (cnn);
   \draw[arr] (cnn) -- (out);
-  \draw[arr, dashed, gray] (jpg.south) |- ($(jdec.north)+(0,3.5mm)$) node[pos=0.75, above, font=\scriptsize] {ideal link (reference)} -- (jdec.north);
+  \draw[arr, dashed, gray] (jpg.south) |- ($(jdec.north)+(0,3.5mm)$) node[pos=0.25, right, font=\scriptsize] {ideal link (reference)} -- (jdec.north);
 \end{tikzpicture}
 \caption{Transmission chain studied in this proposal. The uncoded baseline replaces the LDPC encoder and the BP decoder by identity and hard decision; the ideal link delivers the original file.}
 \label{fig:system}
@@ -274,25 +276,26 @@ The curves have a sharp cliff rather than a gradual slope. An image of $\ResBloc
 \input{generated/tab_iterations.tex}
 \end{table}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_examples.pdf}
-\caption{Test image \texttt{\ResExampleImage} (pipeline A) as received under the ideal link, uncoded BPSK, and LDPC-SPA near the respective diagnosis-preserving $\EbNo$, with the predicted class.}
-\label{fig:examples}
-\end{figure*}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.9\textwidth]{figures/fig_confusion.pdf}
-\caption{Confusion matrices of pipeline A for the ideal link and just below the diagnosis-preserving $\EbNo$ of uncoded BPSK and LDPC-SPA. The last column counts undecodable images.}
-\label{fig:confusion}
-\end{figure*}
 
 \subsection{Rationale and Novelty of the Proposed Methods}
 
 \textbf{Reasons for the choices.} BP-decoded LDPC codes are studied because they protect the data channels of 5G NR and Wi-Fi, so the results transfer to deployed links, and because the decoder exposes per-bit beliefs and iteration counts that can be related to the task outcome. A $(3,6)$-regular Gallager code is the simplest textbook construction; it isolates the effect of decoding from that of code optimisation, and the 5G NR code then shows what an optimised code adds. SPA is the reference BP rule, and NMS is the rule that hardware decoders implement~\cite{chen2005,cheng2014}. BPSK over AWGN is the channel on which coding gains are conventionally defined, so the application-layer gain can be compared with the link-level gain before fading is introduced. Standard JPEG payloads and fixed, published classifiers keep the receiver standard and independent of the channel, so every loss is attributable to the link. Macro-F1 is used in addition to accuracy because it weights every tumour class equally and penalises an undecodable image in the class it belongs to.
 
 \textbf{Novelty.} The method keeps every component standard (JPEG payloads, LDPC codes from textbook and 3GPP constructions, BP decoding, and published classifiers) and changes the \emph{measurement}: the decoder is evaluated by its effect on a diagnostic decision. The diagnosis-preserving $\EbNo$ and the application-layer coding gain turn this into numbers that can be compared across codes, decoders, and pipelines. Logging the iterations and convergence of the beliefs per block allows the full study to predict the diagnostic risk of an image from decoder-internal quantities, which no prior work on LDPC decoding or on medical image classification provides.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_examples.pdf}
+\caption{Test image \texttt{\ResExampleImage} (pipeline A) as received under the ideal link, uncoded BPSK, and LDPC-SPA near the respective diagnosis-preserving $\EbNo$, with the predicted class.}
+\label{fig:examples}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_confusion.pdf}
+\caption{Confusion matrices of pipeline A for the ideal link and just below the diagnosis-preserving $\EbNo$ of uncoded BPSK and LDPC-SPA. The last column counts undecodable images.}
+\label{fig:confusion}
+\end{figure*}
 
 \subsection{Anticipated Difficulties and Solutions}
 \label{sec:difficulties}

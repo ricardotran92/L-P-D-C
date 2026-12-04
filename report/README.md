@@ -17,11 +17,12 @@ Placeholders are printed in **red** by `\placeholder{...}`. Replace each call wi
 | # | Where | What to put |
 |---|-------|-------------|
 | 1 | `main.tex`, `\thanks` in the author block | Laboratory name and advisor |
-| 2 | `main.tex`, *Code and Data Availability* | Google Drive link for the preprocessed datasets, e.g. `\extlink{https://drive.google.com/...}{Google Drive: preprocessed test sets}` |
-| 3 | `main.tex`, *Code and Data Availability* | Google Drive link for the two EfficientNet-B4 checkpoints |
-| 4 | `main.tex`, *AI Usage Disclosure*, Scope | Confirm or adjust the scope of AI use |
-| 5 | `main.tex`, *AI Usage Disclosure*, Extent | Describe the extent of AI use |
-| 6 | `refs.bib`, entry `labpaper` | Venue and status of the lab paper (`howpublished`) |
-| 7 | `refs.bib`, entry `labpaper` | Year |
+| 2 | `main.tex`, *Code and Data Availability* | Google Drive link for the two EfficientNet-B4 checkpoints, e.g. `\extlink{https://drive.google.com/...}{Google Drive}` |
+| 3 | `main.tex`, *AI Usage Disclosure*, Scope | Confirm or adjust the scope of AI use |
+| 4 | `main.tex`, *AI Usage Disclosure*, Extent | Describe the extent of AI use |
+| 5 | `refs.bib`, entry `labpaper` | Venue and status of the lab paper (`howpublished`) |
+| 6 | `refs.bib`, entry `labpaper` | Year |
+
+The preprocessed datasets are linked directly to their public GitHub repositories, so they need no Drive upload.
 
 To find any placeholder that is left: `grep -n placeholder main.tex refs.bib`.

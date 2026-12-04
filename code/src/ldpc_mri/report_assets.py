@@ -79,7 +79,7 @@ def _series(key: str, **override) -> dict:
 
 def _save(fig, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path)
+    fig.savefig(path, metadata={"CreationDate": None})   # byte-stable output
     plt.close(fig)
     log.info("report: wrote %s", path)
 
