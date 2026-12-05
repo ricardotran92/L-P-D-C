@@ -1,4 +1,12 @@
-\documentclass[journal]{IEEEtran}
+% !TeX document-id = {0d86d6a8-16ce-458d-8954-c50c936c0de7}
+% !TeX TXS-program:compile = txs:///latex
+% !TeX TXS-program:quick = txs:///latex | txs:///bibtex | txs:///latex | txs:///latex | txs:///dvipdf | txs:///view-pdf
+\RequirePackage{iftex}
+\ifpdf
+  \documentclass[journal]{IEEEtran}
+\else
+  \documentclass[journal,dvipdfmx]{IEEEtran}
+\fi
 
 % ---------------------------------------------------------------- packages
 \usepackage{cite}
@@ -17,8 +25,8 @@
 % ---------------------------------------------------------------- macros
 % External hyperlinks: blue, italic, underlined.
 \newcommand{\extlink}[2]{\href{#1}{\textcolor{blue}{\textit{\uline{#2}}}}}
-% Information still to be provided by the author (must be empty before submission).
-\newcommand{\placeholder}[1]{\textcolor{red}{[#1]}}
+% DOI of a reference (used in the note field of refs.bib), linked to doi.org.
+\newcommand{\doi}[1]{doi:~\extlink{https://doi.org/#1}{#1}}
 \newcommand{\EbNo}{E_b/N_0}
 \newcommand{\Imax}{I_{\max}}
 
@@ -35,8 +43,8 @@
 \title{Diagnosis-Preserving Transmission of Brain MRI Images with Belief-Propagation-Decoded LDPC Codes}
 
 \author{Tran~Quang~Hung, Student ID 614410170, Department of Computer Science and Information Engineering, National Chung Cheng University%
-\thanks{This research proposal was prepared for the course \emph{Wireless Communication Technology and Security} (Fall 2026), instructed by Assistant Professor Jimmy (Tsung-Wei) Chiang, National Chung Cheng University, Chiayi, Taiwan.}%
-\thanks{The author is a member of \placeholder{laboratory name, advisor}, whose research focuses on computer vision for medical images.}}
+\thanks{This research proposal was prepared for the course \emph{Wireless Communication Technology and Security} (Fall 2026), instructed by Assistant Professor Jimmy (Tsung-Wei) Chiang, National Chung Cheng University, Chiayi, Taiwan. The LDPC background and the notation of the decoder follow the course lectures~\cite{chiang2026lectures}.}%
+\thanks{The author is a member of the CSIE Machine Vision and Learning Laboratory, advised by Associate Professor Chen-Kuo Chiang.}}
 
 \markboth{Research Proposal, Wireless Communication Technology and Security, Fall 2026}%
 {Tran: Diagnosis-Preserving Transmission of Brain MRI Images with BP-Decoded LDPC Codes}
@@ -59,7 +67,7 @@ LDPC codes, belief propagation, sum-product algorithm, medical image transmissio
 
 \IEEEPARstart{W}{ireless} links carry a growing share of medical images, from teleradiology and emergency care to home monitoring and mobile screening units~\cite{pattichis2002}. At the receiver, these images are no longer only viewed by radiologists: deep CNNs classify them automatically, and our laboratory has shown that the combination of an image preprocessing step with a CNN such as EfficientNet-B4~\cite{tan2019} reaches about 98.5\% accuracy on a four-class brain-tumour MRI benchmark~\cite{labpaper,nickparvar2021}. In such a chain, a transmission error is harmful only if it changes the diagnostic decision.
 
-Images are compressed before transmission, and compressed formats such as JPEG~\cite{wallace1992,itut81} are fragile: the entropy-coded segment has no internal synchronisation unless restart markers are inserted, so a single bit error can corrupt every block that follows it or prevent the file from being decoded at all. A noisy wireless link therefore needs channel coding, and LDPC codes are the natural choice. Introduced by Gallager~\cite{gallager1962} and rediscovered by MacKay~\cite{mackay1999}, LDPC codes decoded by belief propagation operate close to the Shannon limit~\cite{shannon1948,richardson2008} and protect the data channels of 5G New Radio (NR)~\cite{richardson2018,ts38212}. The BP decoder treats each code bit as a random variable and each parity check as a local constraint; bit nodes and check nodes repeatedly exchange their \emph{beliefs} about the bits on the bipartite Tanner graph~\cite{tanner1981,kschischang2001,sklar2021} until the hard decisions satisfy all checks.
+Images are compressed before transmission, and compressed formats such as JPEG are fragile: the entropy-coded segment has no internal synchronisation unless restart markers are inserted, so a single bit error can corrupt every block that follows it or prevent the file from being decoded at all. A noisy wireless link therefore needs channel coding, and LDPC codes are the natural choice. Introduced by Gallager~\cite{gallager1962} and rediscovered by MacKay~\cite{mackay1999}, LDPC codes decoded by belief propagation operate close to the Shannon limit~\cite{shannon1948} and protect the data channels of 5G New Radio (NR)~\cite{richardson2018,ts38212}. The BP decoder treats each code bit as a random variable and each parity check as a local constraint; bit nodes and check nodes repeatedly exchange their \emph{beliefs} about the bits on the bipartite Tanner graph~\cite{chiang2026lectures,kschischang2001,sklar2021} until the hard decisions satisfy all checks.
 
 LDPC codes and decoders are, however, designed and compared with link-level metrics: the bit error rate (BER), the block error rate (BLER), the decoding threshold, and the decoding complexity. Diagnostic metrics are evaluated, if at all, on clean images. The two sides meet only at the interface, so there is no quantitative answer to the questions a system designer actually faces: what signal-to-noise ratio a medical imaging link needs for a classifier to keep its accuracy, how much of the theoretical coding gain of an LDPC code survives at the application layer, and whether a cheaper decoder (fewer iterations, min-sum instead of sum-product) costs diagnostic performance or only link-level margin.
 
@@ -67,15 +75,15 @@ This proposal addresses that gap. It investigates how LDPC coding with belief-pr
 
 \subsection{Related Work}
 
-\textbf{LDPC codes and BP decoding.} Gallager defined LDPC codes by sparse parity-check matrices and proposed iterative probabilistic decoding~\cite{gallager1962}; Tanner introduced the bipartite graph representation~\cite{tanner1981}; MacKay showed that BP decoding of sparse codes approaches capacity~\cite{mackay1999}. Belief propagation itself comes from Pearl's work on Bayesian networks~\cite{pearl1988}, and Kschischang \emph{et al.} unified it with other message-passing algorithms as the sum-product algorithm on factor graphs~\cite{kschischang2001}. Irregular degree distributions optimised by density evolution~\cite{richardson2001irregular} and graph constructions with large girth such as progressive edge growth~\cite{hu2005peg} brought finite-length codes close to capacity, and spatial coupling turned the BP threshold into the optimal one~\cite{costello2014}. Reduced-complexity check-node rules, notably normalized and offset min-sum, approximate the sum-product update with a small loss~\cite{chen2005}. The quasi-cyclic LDPC codes of 5G NR combine these ideas with rate-compatible base graphs~\cite{richardson2018,ts38212}.
+\textbf{LDPC codes and BP decoding.} Gallager defined LDPC codes by sparse parity-check matrices and proposed iterative probabilistic decoding~\cite{gallager1962}; MacKay showed that BP decoding of sparse codes approaches capacity~\cite{mackay1999}. Kschischang \emph{et al.} unified BP with other message-passing algorithms as the sum-product algorithm on factor graphs~\cite{kschischang2001}. Reduced-complexity check-node rules, notably normalized and offset min-sum, approximate the sum-product update with a small loss~\cite{chen2005}. The quasi-cyclic LDPC codes of 5G NR combine these ideas with rate-compatible base graphs~\cite{richardson2018,ts38212}.
 
-\textbf{Learned and simulated decoders.} Nachmani \emph{et al.} unfolded BP into a neural network with trainable edge weights~\cite{nachmani2018}, and Cammerer \emph{et al.} generalised message passing to graph neural networks that match BP on 5G NR LDPC codes~\cite{cammerer2022}. Open-source link-level simulators such as Sionna~\cite{hoydis2022sionna} make such decoders reproducible. All of these works report BER/BLER for random information bits.
+\textbf{Learned and simulated decoders.} Nachmani \emph{et al.} unfolded BP into a neural network with trainable edge weights~\cite{nachmani2018}. Open-source link-level simulators such as Sionna~\cite{hoydis2022sionna} make such decoders reproducible. All of these works report BER/BLER for random information bits.
 
-\textbf{LDPC research in Taiwan.} Taiwanese groups have contributed mainly decoder architectures and chips. Liu \emph{et al.} built an IEEE 802.16e decoder chip with a self-routing permutation network~\cite{liu2008}; Ueng \emph{et al.} designed a multi-standard decoder based on hardware-friendly shuffled scheduling~\cite{ueng2013}; Cheng \emph{et al.} proposed a fully parallel decoder using a probabilistic min-sum algorithm for multi-Gb/s throughput~\cite{cheng2014}. These works optimise throughput, area, and energy for a target BER or frame error rate; the application that consumes the decoded bits is outside their scope.
+\textbf{LDPC research in Taiwan.} Taiwanese groups have contributed mainly decoder architectures and chips. Liu \emph{et al.} built an IEEE 802.16e decoder chip with a self-routing permutation network~\cite{liu2008}, and Cheng \emph{et al.} proposed a fully parallel decoder using a probabilistic min-sum algorithm for multi-Gb/s throughput~\cite{cheng2014}. These works optimise throughput, area, and energy for a target BER or frame error rate; the application that consumes the decoded bits is outside their scope.
 
-\textbf{Image transmission and task-oriented communication.} Deep joint source-channel coding (JSCC) maps images directly to channel symbols and avoids the ``cliff effect'' of separate compression and channel coding~\cite{bourtsoulatze2019}; task-oriented and semantic communication more generally optimises the link for the receiver's goal instead of bit fidelity~\cite{gunduz2023}. These approaches replace standard codecs and codes with trained networks, which conflicts with the interoperability, certification, and auditability requirements of medical imaging systems that rely on standard formats.
+\textbf{Learned image transmission.} Deep joint source-channel coding (JSCC) maps images directly to channel symbols and avoids the ``cliff effect'' of separate compression and channel coding~\cite{bourtsoulatze2019}, and can be trained for the receiver's task instead of bit fidelity. Such approaches replace standard codecs and codes with trained networks, which conflicts with the interoperability, certification, and auditability requirements of medical imaging systems that rely on standard formats.
 
-\textbf{Medical image classification and robustness.} Deep CNNs dominate medical image analysis~\cite{litjens2017}. Our laboratory's study compared five preprocessing pipelines and five CNNs on eight medical datasets across four modalities and identified the Median-Mean Hybrid Filter and DWT-plus-threshold pipelines followed by EfficientNet-B4 as strong combinations for brain MRI~\cite{labpaper}. Like most medical imaging studies, it assumes that the images reach the classifier without error. The robustness of CNN classifiers to degraded inputs has been benchmarked for blur, noise, contrast, and compression artefacts~\cite{dodge2016,hendrycks2019}; these corruptions are applied in the pixel domain and are smooth in their severity, whereas residual channel errors hit the compressed bitstream and either leave an image intact or destroy it.
+\textbf{Medical image classification.} Our laboratory's study compared five preprocessing pipelines and five CNNs on eight medical datasets across four modalities and identified the Median-Mean Hybrid Filter and DWT-plus-threshold pipelines followed by EfficientNet-B4 as strong combinations for brain MRI~\cite{labpaper}. Like most medical imaging studies, it assumes that the images reach the classifier without error. Unlike the pixel-domain noise and blur usually considered in robustness tests, residual channel errors hit the compressed bitstream and either leave an image intact or destroy it.
 
 Table~\ref{tab:related} summarises the assumptions, strengths, and limitations of these lines of work. The common gap is the missing link between the decoder's behaviour and the diagnostic outcome when standard image formats and standard channel codes are used.
 
@@ -88,13 +96,12 @@ Table~\ref{tab:related} summarises the assumptions, strengths, and limitations o
 \toprule
 Line of work & Assumption & Strength & Limitation for medical image links \\
 \midrule
-LDPC theory and BP decoding~\cite{gallager1962,mackay1999,kschischang2001,richardson2008,chen2005} & i.i.d.\ uniform information bits; BER/BLER as the target & Near-capacity performance, mature analysis (density evolution, girth) & Silent on what an error means for the payload; no task metric \\
+LDPC theory and BP decoding~\cite{gallager1962,mackay1999,kschischang2001,chen2005} & i.i.d.\ uniform information bits; BER/BLER as the target & Near-capacity performance, mature analysis (density evolution, girth) & Silent on what an error means for the payload; no task metric \\
 5G NR QC-LDPC~\cite{richardson2018,ts38212} & Transport blocks with CRC and HARQ & Standardised, rate-compatible, widely deployed & HARQ adds latency; residual errors in large payloads not characterised per application \\
-Learned decoders~\cite{nachmani2018,cammerer2022} & Training on random codewords & Gains for short codes; differentiable decoding & Evaluated by BER/BLER only \\
-Decoder VLSI in Taiwan~\cite{liu2008,ueng2013,cheng2014} & Fixed target error rate & High throughput, low area and energy & Target error rate not derived from any application requirement \\
-Deep JSCC and task-oriented communication~\cite{bourtsoulatze2019,gunduz2023} & End-to-end trainable transmitter and receiver & Graceful degradation, task-aware & Non-standard formats; retraining per channel; hard to certify in clinical systems \\
-Medical image classification~\cite{litjens2017,labpaper,tan2019} & Error-free images & High diagnostic accuracy & Robustness to transmission errors unknown \\
-CNN robustness benchmarks~\cite{dodge2016,hendrycks2019} & Pixel-domain corruptions of graded severity & Systematic, reproducible stress tests & Bitstream errors after channel decoding not modelled \\
+Learned decoders~\cite{nachmani2018} & Training on random codewords & Gains for short codes; differentiable decoding & Evaluated by BER/BLER only \\
+Decoder VLSI in Taiwan~\cite{liu2008,cheng2014} & Fixed target error rate & High throughput, low area and energy & Target error rate not derived from any application requirement \\
+Deep JSCC~\cite{bourtsoulatze2019} & End-to-end trainable transmitter and receiver & Graceful degradation, task-aware & Non-standard formats; retraining per channel; hard to certify in clinical systems \\
+Medical image classification~\cite{labpaper,tan2019} & Error-free images & High diagnostic accuracy & Robustness to transmission errors unknown \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -105,7 +112,7 @@ CNN robustness benchmarks~\cite{dodge2016,hendrycks2019} & Pixel-domain corrupti
 
 \textbf{Importance.} The results translate link budgets into clinical terms. They tell a system designer how much transmit power or bandwidth a teleradiology link needs, whether the image or only its header must be protected strongly, and how many decoder iterations a low-power receiver can skip without changing the diagnosis.
 
-\textbf{Expected impact.} The framework and data will give the coding community a realistic, non-uniform payload with a task metric, and give the medical imaging community a reproducible way to state the channel conditions under which a model's reported accuracy remains valid. For Taiwan, the results connect the strong local expertise in LDPC decoder hardware~\cite{liu2008,ueng2013,cheng2014} with smart-healthcare applications of 5G and beyond.
+\textbf{Expected impact.} The framework and data will give the coding community a realistic, non-uniform payload with a task metric, and give the medical imaging community a reproducible way to state the channel conditions under which a model's reported accuracy remains valid. For Taiwan, the results connect the strong local expertise in LDPC decoder hardware~\cite{liu2008,cheng2014} with smart-healthcare applications of 5G and beyond.
 
 % ================================================================= II
 \section{Research Methods, Procedures, and Schedule}
@@ -160,7 +167,7 @@ The preliminary study uses a $(d_v,d_c)=(3,6)$-regular code built with Gallager'
 
 \subsection{Belief-Propagation Decoder}
 
-Let $\mathcal{M}(n)$ be the checks connected to bit $n$ and $\mathcal{N}(m)$ the bits connected to check $m$, as in the Tanner graph of Fig.~\ref{fig:tanner}. The decoder works in the log domain~\cite{sklar2021} with the notation of the course: $q_{m,n}$ is the message from bit node $v_n$ to check node $C_m$ and $r_{m,n}$ the message from $C_m$ to $v_n$, both in LLR form. It is initialised with $q_{m,n}=L_n$ and iterates (flooding schedule):
+Let $\mathcal{M}(n)$ be the checks connected to bit $n$ and $\mathcal{N}(m)$ the bits connected to check $m$, as in the Tanner graph of Fig.~\ref{fig:tanner}. The decoder works in the log domain~\cite{chiang2026lectures,sklar2021} with the notation of the course: $q_{m,n}$ is the message from bit node $v_n$ to check node $C_m$ and $r_{m,n}$ the message from $C_m$ to $v_n$, both in LLR form. It is initialised with $q_{m,n}=L_n$ and iterates (flooding schedule):
 
 \emph{Check-node update.} Check $m$ tells bit $n$ how likely it is to be 0 given the beliefs of the other bits in the check. The sum-product algorithm (SPA) computes it exactly,
 \begin{equation}
@@ -302,7 +309,7 @@ The curves have a sharp cliff rather than a gradual slope. An image of $\ResBloc
 
 \begin{itemize}
 \item \emph{Cliff effect of JPEG.} \textbf{Necessity:} one failed codeword out of $\ResBlocksPerImage$ already makes an image undecodable, so the cliff, not the average BER, sets $\gamma^\star$. \textbf{Solution:} insert JPEG restart markers and protect the header and the low-frequency scans with a lower-rate code (unequal error protection), then repeat E2. \textbf{Benefit:} graceful degradation and a lower $\gamma^\star$ (goal~(ii) in Section~III-B).
-\item \emph{Finite-length effects and error floor.} \textbf{Necessity:} the regular Gallager code reaches BER $10^{-5}$ about 0.5~dB later than the 5G NR code ($\ResLinkBERfiveSpa$ versus $\ResLinkBERfiveNr$~dB), and images need a BLER near $10^{-4}$ or lower, where error floors appear. \textbf{Solution:} progressive-edge-growth constructions~\cite{hu2005peg}, irregular degree distributions~\cite{richardson2001irregular}, and the 5G NR base graphs~\cite{ts38212}, with importance sampling to estimate BLERs below $10^{-6}$. \textbf{Benefit:} a lower $\gamma^\star$ and reliable statistics in the regime that matters for images.
+\item \emph{Finite-length effects and error floor.} \textbf{Necessity:} the regular Gallager code reaches BER $10^{-5}$ about 0.5~dB later than the 5G NR code ($\ResLinkBERfiveSpa$ versus $\ResLinkBERfiveNr$~dB), and images need a BLER near $10^{-4}$ or lower, where error floors appear. \textbf{Solution:} optimised constructions such as the 5G NR base graphs~\cite{richardson2018,ts38212}, with importance sampling to estimate BLERs below $10^{-6}$. \textbf{Benefit:} a lower $\gamma^\star$ and reliable statistics in the regime that matters for images.
 \item \emph{AWGN is optimistic.} \textbf{Necessity:} real links fade, and a deep fade can erase several codewords of the same image at once. \textbf{Solution:} block Rayleigh fading with interleaving across codewords and soft LLRs; report $\gamma^\star$ per channel model. \textbf{Benefit:} link budgets that apply to real wireless channels.
 \item \emph{Optimistic clean accuracy.} \textbf{Necessity:} the checkpoints were selected on the Testing split, which biases the absolute values. \textbf{Solution:} retrain the two pipelines with a separate validation split and repeat E0--E3. \textbf{Benefit:} unbiased absolute values; the relative conclusions are expected to hold.
 \item \emph{Statistical uncertainty.} \textbf{Necessity:} with 1311 test images, macro-F1 differences of a few tenths of a point, and one grid step in $\gamma^\star$, are not significant. \textbf{Solution:} repeat E2 with several noise seeds, refine the $\EbNo$ grid near $\gamma^\star$, and report bootstrap confidence intervals. \textbf{Benefit:} $\gamma^\star$ and $G$ with confidence intervals (goal~(i)).
@@ -318,7 +325,7 @@ WP2 extends the link level to PEG, 5G NR, and fading channels (E1);
 WP3 runs the full application-level study for both pipelines with confidence intervals (E2);
 WP4 studies decoder complexity, i.e., the iteration budget, NMS/offset min-sum, and early-termination rules (E3);
 WP5 designs and evaluates unequal error protection with restart markers;
-WP6 explores a learned BP decoder~\cite{nachmani2018,cammerer2022} trained with a task-aware loss, and writes up the results.
+WP6 explores a learned BP decoder~\cite{nachmani2018} trained with a task-aware loss, and writes up the results.
 
 \begin{figure*}[!t]
 \centering
@@ -381,7 +388,7 @@ WP6 & Learned BP with task-aware loss & Decoder comparison; journal manuscript; 
 
 \textbf{Academic research.} The study gives the coding community a realistic payload with a task metric and shows how decoder-internal beliefs relate to an application outcome; it gives the medical imaging community a method to state under which channel conditions a reported accuracy remains valid.
 
-\textbf{National development.} Taiwan has strong expertise in LDPC decoder hardware~\cite{liu2008,ueng2013,cheng2014} and a growing smart-healthcare and private-5G ecosystem. Task-derived error-rate targets let chip designers size decoder parallelism and iteration budgets for medical devices, and the results support reliable remote diagnosis in hospitals, ambulances, and remote areas. Reliable delivery of medical data is also a prerequisite for information security, since integrity checks and encryption fail on corrupted payloads.
+\textbf{National development.} Taiwan has strong expertise in LDPC decoder hardware~\cite{liu2008,cheng2014} and a growing smart-healthcare and private-5G ecosystem. Task-derived error-rate targets let chip designers size decoder parallelism and iteration budgets for medical devices, and the results support reliable remote diagnosis in hospitals, ambulances, and remote areas. Reliable delivery of medical data is also a prerequisite for information security, since integrity checks and encryption fail on corrupted payloads.
 
 \textbf{Other applications.} The framework applies to any compressed image or sensor data consumed by a learned model over a noisy link, e.g., drone and satellite imagery, industrial inspection, and radar data products, and to other channel codes such as polar codes.
 
@@ -392,13 +399,13 @@ This proposal connects LDPC belief-propagation decoding with the diagnostic outc
 
 \section*{Code and Data Availability}
 
-The code, configurations, and generated result tables are included in the submission and are available at \extlink{https://github.com/ricardotran92/L-P-D-C}{github.com/ricardotran92/L-P-D-C}. The preprocessed images of both pipelines, derived from~\cite{nickparvar2021}, are available at \placeholder{Google Drive link: preprocessed datasets}, and the classifier checkpoints at \placeholder{Google Drive link: EfficientNet-B4 checkpoints}.
+The code, configurations, and generated result tables are included in the submission and are available at \extlink{https://github.com/ricardotran92/L-P-D-C}{github.com/ricardotran92/L-P-D-C}. The preprocessed images of both pipelines, derived from~\cite{nickparvar2021}, are available at \extlink{https://drive.google.com/drive/folders/1uxEwrCmd2PrdGXBQAabjgZ1DUuTq5YNM?usp=sharing}{Google Drive (datasets)}, and the classifier checkpoints at \extlink{https://drive.google.com/drive/folders/1tReOz0caMslrypLgAmRqiTsx9CU5umP4?usp=sharing}{Google Drive (checkpoints)}.
 
 \section*{AI Usage Disclosure}
 \begin{itemize}
-\item \textbf{Tool:} Claude (Anthropic, model Claude Opus 5.5, used through Claude Code) in December 2026; Codex (OpenAI) on December 4, 2026.
-\item \textbf{Scope:} Codex: scanning and organising the course materials and candidate references before planning. Claude: implementation of the simulation and evaluation code, generation of figures and tables, search and verification of references, and drafting of all sections of this proposal. \placeholder{confirm or adjust the scope}
-\item \textbf{Extent:} \placeholder{describe the extent, e.g., first drafts generated by AI and revised by the author; research direction, choice of pipelines, and final decisions made by the author}
+\item \textbf{Tool:} Claude (Anthropic), used through Claude Code in December 2026.
+\item \textbf{Scope:} assistance with the research direction; implementation of the simulation and evaluation code, which also produces the figures and tables; search and checking of references; drafting and editing of the text.
+\item \textbf{Extent:} the author chose the topic and the laboratory's pipelines, set the requirements of the study, and made all final decisions; Claude assisted throughout under the author's direction.
 \item \textbf{Content:} Representative prompts: ``Solve the assignment according to the specification, using the laboratory's MRI pipelines and checkpoints and the lab server''; ``write clean, structured code that also runs without a GPU''; ``write the proposal in English with the IEEE journal template''.
 \end{itemize}
 The author has checked all AI-assisted text, code, figures, and references and takes full responsibility for the content of this proposal.
